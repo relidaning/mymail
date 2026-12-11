@@ -162,6 +162,40 @@ html, body {
   padding: 10px 8px 6px;
 }
 
+.account-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-toggle:hover {
+  background: var(--bg-hover);
+}
+
+.account-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.account-toggle svg {
+  flex-shrink: 0;
+}
+
+.account-toggle[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+
 .grouped-card {
   background: var(--bg-card);
   border-radius: var(--radius-card);
@@ -807,6 +841,38 @@ html, body {
   font-size: 14px;
   outline: none;
   font-family: inherit;
+}
+
+.compose-account-picker {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.compose-account-picker::after {
+  content: "";
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--text-secondary);
+  border-bottom: 1.5px solid var(--text-secondary);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.compose-account-picker select {
+  appearance: none;
+  width: 100%;
+  padding: 0 22px 0 0;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.compose-account-picker select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .compose-textarea {

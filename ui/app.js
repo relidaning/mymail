@@ -1,6 +1,7 @@
 const state = {
   accounts: [],
   mailboxes: [],
+  collapsedAccounts: new Set(),
   counts: { all_inboxes_unread: 0, all_flagged: 0, all_unread: 0 },
   scope: "all_inboxes",
   filter: "all",
@@ -169,6 +170,11 @@ function renderSidebar() {
   const accHtml = state.accounts
     .map((acc) => {
       const mbs = state.mailboxes.filter((m) => m.account_id === acc.id);
+      if (mbs.length === 0) return `<div class="group-label">${esc(acc.label)}</div>`;
+
+      const accountId = esc(acc.id);
+      const folderListId = `account-folders-${accountId}`;
+      const collapsed = state.collapsedAccounts.has(acc.id);
       const rows = mbs
         .map(
           (m) => `
@@ -182,8 +188,15 @@ function renderSidebar() {
         )
         .join("");
       return `
-        <div class="group-label">${esc(acc.label)}</div>
-        <div class="grouped-card">${rows}</div>`;
+        <button type="button" class="group-label account-toggle" data-toggle-account="${accountId}"
+          aria-expanded="${!collapsed}" aria-controls="${folderListId}">
+          <span class="mb-name">${esc(acc.label)}</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m4 6 4 4 4-4"></path>
+          </svg>
+        </button>
+        <div class="grouped-card" id="${folderListId}"${collapsed ? " hidden" : ""}>${rows}</div>`;
     })
     .join("");
 
@@ -441,7 +454,10 @@ async function refreshAll() {
 function openCompose(mode = "new") {
   const sel = document.getElementById("compose-account");
   sel.innerHTML = state.accounts
-    .map((a) => `<option value="${esc(a.id)}">${esc(a.label)} &lt;${esc(a.email)}&gt;</option>`)
+    .map((account) => {
+      const sender = account.label === account.email ? account.email : `${account.email} — ${account.label}`;
+      return `<option value="${esc(account.id)}">${esc(sender)}</option>`;
+    })
     .join("");
   if (state.accounts.length === 0) {
     showToast("Add an account in Settings first");
@@ -706,6 +722,20 @@ function wireEvents() {
   });
 
   const onSidebarClick = (e) => {
+    const toggle = e.target.closest("[data-toggle-account]");
+    if (toggle) {
+      const accountId = toggle.dataset.toggleAccount;
+      const collapsed = !state.collapsedAccounts.has(accountId);
+      if (collapsed) {
+        state.collapsedAccounts.add(accountId);
+      } else {
+        state.collapsedAccounts.delete(accountId);
+      }
+      toggle.setAttribute("aria-expanded", String(!collapsed));
+      document.getElementById(toggle.getAttribute("aria-controls")).hidden = collapsed;
+      return;
+    }
+
     const mbBtn = e.target.closest(".mb-row");
     if (mbBtn) {
       state.scope = mbBtn.dataset.scope;
@@ -740,8 +770,16 @@ function wireEvents() {
   });
 
   // Compose modal
+  const composeModal = document.getElementById("modal-compose");
+  const sendButton = document.getElementById("compose-send");
+  composeModal.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || !e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.isComposing) return;
+    e.preventDefault();
+    if (!e.repeat) sendButton.click();
+  });
   document.getElementById("compose-cancel").addEventListener("click", closeAllModals);
-  document.getElementById("compose-send").addEventListener("click", async () => {
+  sendButton.addEventListener("click", async () => {
+    sendButton.disabled = true;
     try {
       await rpc("send_email", {
         account_id: document.getElementById("compose-account").value,
@@ -756,6 +794,8 @@ function wireEvents() {
       await refreshAll();
     } catch (err) {
       showToast(err.message);
+    } finally {
+      sendButton.disabled = false;
     }
   });
 

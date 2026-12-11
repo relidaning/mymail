@@ -187,12 +187,14 @@
       <div class="sheet-header">
         <button id="compose-cancel" class="sheet-text-btn">Cancel</button>
         <div id="compose-title" class="sheet-title">New Message</div>
-        <button id="compose-send" class="sheet-primary-pill">Send</button>
+        <button id="compose-send" class="sheet-primary-pill" title="Send (Ctrl+Enter)" aria-keyshortcuts="Control+Enter">Send</button>
       </div>
       <div class="sheet-form">
         <label class="ios-field-row">
           <span class="field-label">From</span>
-          <select id="compose-account" class="field-input"></select>
+          <span class="compose-account-picker">
+            <select id="compose-account" class="field-input"></select>
+          </span>
         </label>
         <label class="ios-field-row">
           <span class="field-label">To</span>
@@ -355,6 +357,7 @@
         <div class="ios-inset-group shortcut-list">
           <div class="shortcut-row"><span>Next / Previous message</span><kbd>j / k</kbd></div>
           <div class="shortcut-row"><span>New message</span><kbd>c</kbd></div>
+          <div class="shortcut-row"><span>Send message while composing</span><kbd>Ctrl+Enter</kbd></div>
           <div class="shortcut-row"><span>Reply / Reply All</span><kbd>r / a</kbd></div>
           <div class="shortcut-row"><span>Toggle Flag</span><kbd>f</kbd></div>
           <div class="shortcut-row"><span>Toggle Read / Unread</span><kbd>u</kbd></div>
