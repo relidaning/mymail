@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=MyMail
+GenericName=Email Client
+Comment=iOS-style IMAP/SMTP mail manager written in Rust
+Exec=/home/shake/.local/bin/mymail open
+Icon=mymail
+Terminal=false
+Categories=Network;Email;
+StartupWMClass=mymail
+StartupNotify=true

@@ -1,0 +1,21 @@
+[package]
+name = "mymail"
+version = "0.1.0"
+edition = "2024"
+description = "iOS-style IMAP/SMTP mail manager for Omarchy written in Rust"
+license = "MIT"
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+gtk = "0.19"
+imap = "2.4"
+lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "native-tls", "smtp-transport"] }
+mail-parser = { version = "1.0", features = ["full_encoding"] }
+native-tls = "0.2"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tao = "0.38"
+toml = "0.8"
+uuid = { version = "1.11", features = ["v4"] }
+wry = "0.58"

@@ -1,0 +1,9 @@
+/target/
+/data/
+/logs/
+/config/mymail.local.toml
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.log
+.DS_Store

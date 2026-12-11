@@ -1,0 +1,16 @@
+[Unit]
+Description=MyMail background IMAP sync and new-mail notification daemon
+After=graphical-session.target network-online.target
+PartOf=graphical-session.target
+Wants=network-online.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/mymail daemon
+Restart=on-failure
+RestartSec=15
+UMask=0077
+
+[Install]
+WantedBy=graphical-session.target

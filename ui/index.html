@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyMail</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Pane 1: Mailboxes Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title-wrap">
+          <span class="sidebar-title">Mailboxes</span>
+          <span id="demo-pill" class="badge-pill hidden">Preview</span>
+        </div>
+        <div class="icon-actions">
+          <button id="btn-theme" class="icon-btn" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+            </svg>
+          </button>
+          <button id="btn-sync" class="icon-btn" title="Sync Accounts (Ctrl+R)" aria-label="Sync">
+            <svg id="sync-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+              <path d="M16 16h5v5"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="group-label">Smart Mailboxes</div>
+        <div class="grouped-card" id="smart-mailboxes"></div>
+
+        <div id="accounts-container"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btn-settings" class="footer-action" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3h4l.7 2.5 2 .9 2.4-1.2 2 3.5-1.8 1.9v2.8l1.8 1.9-2 3.5-2.4-1.2-2 .9L14 21h-4l-.7-2.5-2-.9-2.4 1.2-2-3.5 1.8-1.9v-2.8L2.9 8.7l2-3.5 2.4 1.2 2-.9L10 3Z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Settings</span>
+        </button>
+        <button id="btn-open-metrics" class="footer-action" title="Log Metrics (m)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"></path>
+            <path d="M7 15l4-4 4 3 5-6"></path>
+          </svg>
+          <span>Activity</span>
+        </button>
+      </div>
+      <div id="sync-status" class="sync-status">Ready</div>
+    </aside>
+
+    <!-- Pane 2: Message List -->
+    <section class="message-list-pane">
+      <div class="list-header">
+        <div class="list-title-row">
+          <div>
+            <h1 id="mailbox-title" class="list-title">All Inboxes</h1>
+            <div id="mailbox-subtitle" class="list-subtitle">0 messages</div>
+          </div>
+          <button id="btn-compose" class="primary-icon-btn" title="New Message (c)">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input id="search-input" type="search" placeholder="Search mail (/)" autocomplete="off" />
+        </div>
+
+        <div class="segmented-control" role="tablist" aria-label="Message filter">
+          <button class="seg-btn active" data-filter="all">All</button>
+          <button class="seg-btn" data-filter="unread">Unread</button>
+          <button class="seg-btn" data-filter="flagged">Flagged</button>
+        </div>
+      </div>
+
+      <div id="message-list" class="message-list"></div>
+    </section>
+
+    <!-- Pane 3: Message Reader -->
+    <main class="reader-pane">
+      <div class="reader-toolbar">
+        <div class="toolbar-left">
+          <button id="btn-reply" class="tool-btn" title="Reply (r)" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 17 4 12 9 7"></polyline>
+              <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
+            </svg>
+            <span>Reply</span>
+          </button>
+          <button id="btn-reply-all" class="tool-btn" title="Reply All (a)" disabled>
+            <span>Reply All</span>
+          </button>
+          <button id="btn-forward" class="tool-btn" title="Forward" disabled>
+            <span>Forward</span>
+          </button>
+        </div>
+        <div class="toolbar-right">
+          <button id="btn-toggle-read" class="icon-btn" title="Mark Read/Unread (u)" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+              <path d="m22 7-10 7L2 7"></path>
+            </svg>
+          </button>
+          <button id="btn-toggle-flag" class="icon-btn" title="Flag (f)" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+              <line x1="4" y1="22" x2="4" y2="15"></line>
+            </svg>
+          </button>
+          <button id="btn-archive" class="icon-btn" title="Archive (e)" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="5" x="2" y="3" rx="1"></rect>
+              <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path>
+              <path d="M10 12h4"></path>
+            </svg>
+          </button>
+          <button id="btn-trash" class="icon-btn danger" title="Move to Trash (Delete)" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"></path>
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+            </svg>
+          </button>
+          <button id="btn-shortcuts" class="icon-btn" title="Keyboard Shortcuts (?)">
+            <span class="q-mark">?</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="reader-empty" class="reader-empty">
+        <div class="empty-envelope">
+          <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="4"></rect>
+            <path d="m22 7-10 7L2 7"></path>
+          </svg>
+        </div>
+        <div class="empty-title">No Message Selected</div>
+        <div class="empty-sub">Select a conversation from the list or press <code>c</code> to compose.</div>
+      </div>
+
+      <article id="reader-content" class="reader-content hidden">
+        <header class="mail-header-card">
+          <div class="mail-sender-row">
+            <div id="detail-avatar" class="avatar-circle lg">A</div>
+            <div class="sender-meta">
+              <div class="sender-name-line">
+                <span id="detail-from-name" class="detail-from-name"></span>
+                <span id="detail-date" class="detail-date"></span>
+              </div>
+              <div id="detail-from-addr" class="detail-addr"></div>
+              <div id="detail-to-line" class="detail-recipients"></div>
+              <div id="detail-cc-line" class="detail-recipients hidden"></div>
+            </div>
+          </div>
+          <h2 id="detail-subject" class="detail-subject"></h2>
+          <div id="detail-attachments" class="attachment-strip hidden"></div>
+        </header>
+
+        <div id="detail-body-wrap" class="mail-body-card">
+          <iframe id="detail-html-frame" class="html-frame hidden" sandbox="allow-same-origin" title="Email content"></iframe>
+          <pre id="detail-text-body" class="text-body hidden"></pre>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <!-- Compose Sheet -->
+  <div id="modal-compose" class="modal-backdrop hidden">
+    <div class="ios-sheet compose-sheet">
+      <div class="sheet-header">
+        <button id="compose-cancel" class="sheet-text-btn">Cancel</button>
+        <div id="compose-title" class="sheet-title">New Message</div>
+        <button id="compose-send" class="sheet-primary-pill">Send</button>
+      </div>
+      <div class="sheet-form">
+        <label class="ios-field-row">
+          <span class="field-label">From</span>
+          <select id="compose-account" class="field-input"></select>
+        </label>
+        <label class="ios-field-row">
+          <span class="field-label">To</span>
+          <input id="compose-to" class="field-input" type="text" placeholder="recipient@example.com" />
+        </label>
+        <label class="ios-field-row">
+          <span class="field-label">Cc</span>
+          <input id="compose-cc" class="field-input" type="text" placeholder="optional" />
+        </label>
+        <label class="ios-field-row">
+          <span class="field-label">Subject</span>
+          <input id="compose-subject" class="field-input" type="text" placeholder="Subject" />
+        </label>
+        <textarea id="compose-body" class="compose-textarea" placeholder="Write your message..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="modal-settings" class="settings-dialog" aria-labelledby="settings-title">
+    <section id="settings-accounts" class="ios-sheet">
+      <div class="sheet-header">
+        <h2 id="settings-title" class="sheet-title">Settings</h2>
+        <button id="settings-close" class="sheet-text-btn" autofocus>Done</button>
+      </div>
+      <div class="sheet-scroll">
+        <div class="settings-section-header">
+          <h3>Accounts</h3>
+          <button id="btn-add-account" class="sheet-primary-pill">Add Account</button>
+        </div>
+        <ul id="settings-account-list" class="ios-inset-group settings-account-list"></ul>
+        <p id="settings-account-empty" class="settings-account-empty hidden">No mail accounts added.</p>
+        <p id="settings-feedback" class="account-feedback" role="status"></p>
+      </div>
+    </section>
+
+    <form id="settings-add-account" class="ios-sheet hidden">
+      <div class="sheet-header">
+        <button id="account-cancel" type="button" class="sheet-text-btn">Cancel</button>
+        <h2 id="add-account-title" class="sheet-title">Add Mail Account</h2>
+        <button id="account-save" type="submit" class="sheet-primary-pill">Save</button>
+      </div>
+      <div class="sheet-scroll">
+        <div class="preset-bar">
+          <button type="button" class="preset-chip" data-preset="icloud">iCloud</button>
+          <button type="button" class="preset-chip" data-preset="gmail">Gmail</button>
+          <button type="button" class="preset-chip" data-preset="fastmail">Fastmail</button>
+          <button type="button" class="preset-chip" data-preset="qq">QQ Mail</button>
+          <button type="button" class="preset-chip" data-preset="163">163 Mail</button>
+          <button type="button" class="preset-chip active" data-preset="custom">Custom</button>
+        </div>
+
+        <div class="ios-inset-group">
+          <label class="ios-field-row"><span class="field-label">Label</span><input id="acc-label" class="field-input" placeholder="Work / Personal" /></label>
+          <label class="ios-field-row"><span class="field-label">Name</span><input id="acc-name" class="field-input" placeholder="Your Name" /></label>
+          <label class="ios-field-row"><span class="field-label">Email</span><input id="acc-email" class="field-input" type="email" placeholder="you@domain.com" /></label>
+          <label class="ios-field-row"><span class="field-label">Username</span><input id="acc-user" class="field-input" placeholder="usually your email" /></label>
+          <label class="ios-field-row"><span class="field-label">Password</span><input id="acc-pass" class="field-input" type="password" placeholder="App Password / Password" /></label>
+        </div>
+
+        <div class="ios-inset-group">
+          <label class="ios-field-row"><span class="field-label">IMAP Host</span><input id="acc-imap-host" class="field-input" placeholder="imap.domain.com" /></label>
+          <label class="ios-field-row"><span class="field-label">IMAP Port</span><input id="acc-imap-port" class="field-input" type="number" value="993" /></label>
+          <label class="ios-field-row">
+            <span class="field-label">IMAP TLS</span>
+            <select id="acc-imap-tls" class="field-input">
+              <option value="true" selected>Implicit TLS (993)</option>
+              <option value="false">STARTTLS (143)</option>
+            </select>
+          </label>
+          <label class="ios-field-row"><span class="field-label">SMTP Host</span><input id="acc-smtp-host" class="field-input" placeholder="smtp.domain.com" /></label>
+          <label class="ios-field-row"><span class="field-label">SMTP Port</span><input id="acc-smtp-port" class="field-input" type="number" value="587" /></label>
+          <label class="ios-field-row">
+            <span class="field-label">SMTP TLS</span>
+            <select id="acc-smtp-tls" class="field-input">
+              <option value="starttls" selected>STARTTLS (587)</option>
+              <option value="tls">Implicit TLS (465)</option>
+            </select>
+          </label>
+        </div>
+
+        <button id="account-test" type="button" class="secondary-pill-btn">Test IMAP Connection</button>
+        <div id="account-feedback" class="account-feedback" role="status"></div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Log Metrics Sheet -->
+  <div id="modal-metrics" class="modal-backdrop hidden">
+    <div class="ios-sheet metrics-sheet">
+      <div class="sheet-header">
+        <button id="metrics-close" class="sheet-text-btn">Done</button>
+        <div class="sheet-title">Activity &amp; Log Metrics</div>
+        <button id="metrics-refresh" class="sheet-text-btn">Refresh</button>
+      </div>
+      <div class="sheet-scroll">
+        <div class="metrics-controls">
+          <div class="segmented-control compact" id="metrics-range-group">
+            <button class="seg-btn" data-days="1">24h</button>
+            <button class="seg-btn active" data-days="7">7d</button>
+            <button class="seg-btn" data-days="30">30d</button>
+          </div>
+          <select id="metrics-bucket" class="ios-select-pill">
+            <option value="5">5m buckets</option>
+            <option value="15">15m buckets</option>
+            <option value="60" selected>1h buckets</option>
+            <option value="1440">1d buckets</option>
+          </select>
+          <select id="metrics-op-filter" class="ios-select-pill">
+            <option value="">All Operations</option>
+          </select>
+        </div>
+
+        <div id="metrics-meta" class="metrics-meta-bar"></div>
+        <div id="metrics-kpis" class="kpi-grid"></div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <span>Operation Volume &amp; Failures</span>
+            <span id="chart-vol-unit" class="chart-unit">ops / bucket</span>
+          </div>
+          <div id="chart-volume" class="chart-svg-wrap"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <span>Latency Trend (p50 &amp; p95)</span>
+            <span class="chart-unit">milliseconds (ms)</span>
+          </div>
+          <div id="chart-latency" class="chart-svg-wrap"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <span>Operations Breakdown</span>
+            <span class="chart-unit">UTC</span>
+          </div>
+          <div id="metrics-ops-table" class="ops-table-wrap"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <span>Recent Failures</span>
+            <span class="chart-unit">redacted</span>
+          </div>
+          <div id="metrics-failures" class="failures-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Sheet -->
+  <div id="modal-shortcuts" class="modal-backdrop hidden">
+    <div class="ios-sheet shortcuts-sheet">
+      <div class="sheet-header">
+        <span></span>
+        <div class="sheet-title">Keyboard Shortcuts</div>
+        <button id="shortcuts-close" class="sheet-text-btn">Done</button>
+      </div>
+      <div class="sheet-scroll">
+        <div class="ios-inset-group shortcut-list">
+          <div class="shortcut-row"><span>Next / Previous message</span><kbd>j / k</kbd></div>
+          <div class="shortcut-row"><span>New message</span><kbd>c</kbd></div>
+          <div class="shortcut-row"><span>Reply / Reply All</span><kbd>r / a</kbd></div>
+          <div class="shortcut-row"><span>Toggle Flag</span><kbd>f</kbd></div>
+          <div class="shortcut-row"><span>Toggle Read / Unread</span><kbd>u</kbd></div>
+          <div class="shortcut-row"><span>Archive message</span><kbd>e</kbd></div>
+          <div class="shortcut-row"><span>Move to Trash</span><kbd>Delete</kbd></div>
+          <div class="shortcut-row"><span>Search mail</span><kbd>/</kbd></div>
+          <div class="shortcut-row"><span>Sync accounts</span><kbd>Ctrl+R</kbd></div>
+          <div class="shortcut-row"><span>Activity &amp; Metrics</span><kbd>m</kbd></div>
+          <div class="shortcut-row"><span>Close sheet / clear search</span><kbd>Esc</kbd></div>
+          <div class="shortcut-row"><span>Quit app</span><kbd>q</kbd></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="ios-toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

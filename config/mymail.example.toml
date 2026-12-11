@@ -1,0 +1,69 @@
+# MyMail Configuration (Example & Shipped Defaults)
+#
+# Precedence (highest to lowest):
+#   1. Environment variables (MYMAIL_*)
+#   2. Selected config file (MYMAIL_CONFIG, or ./config/mymail.local.toml relative to app root)
+#   3. Shipped defaults below
+#
+# Never store account passwords or tokens in this file. Passwords are resolved via:
+#   - Environment variable: MYMAIL_ACCOUNT_PASSWORD_<ALIAS_UPPER> (or MYMAIL_PASSWORD)
+#   - System keyring via `secret-tool` (org.freedesktop.Secret)
+#   - Owner-only (0600) local secret store in <data_dir>/secrets.json (ignored by git)
+#
+# ---------------------------------------------------------------------------
+# Technology Map & Replacement Boundaries
+# ---------------------------------------------------------------------------
+# - Desktop UI Shell : Rust `tao` + `wry` (WebKitGTK 4.1 on Wayland/X11)
+#   Boundary         : IPC JSON commands (`ui/app.js` <-> `src/ui.rs`); replaceable
+#                      by swapping `src/ui.rs` + `ui/` without changing mail/storage.
+# - Mail Transport   : `imap` + `native-tls` (IMAP/TLS) and `lettre` (SMTP/TLS)
+#   Boundary         : `src/mail.rs` trait/service functions; adding OAuth2 or JMAP
+#                      requires an auth/transport adapter, not a config value change.
+# - MIME Parser      : `mail-parser` (RFC 5322 / MIME)
+#   Boundary         : `ParsedMessage` struct in `src/mail.rs`.
+# - Local Cache & DB : SQLite via `rusqlite` (`<data_dir>/mymail.sqlite3`)
+#   Boundary         : `src/db.rs` schema & repository; replacing SQLite requires
+#                      a storage adapter + data migration (changing path alone does not).
+# - Telemetry & Logs : Daily UTC JSON-lines in `<app_root>/logs/YYYY-MM-DD.log`
+#   Boundary         : `src/logging.rs` & `src/metrics.rs`; visualized in-app & via CLI.
+# ---------------------------------------------------------------------------
+
+[app]
+# Application root override (empty = auto-detect from executable/manifest directory)
+# Relative paths in config resolve relative to the config file directory (or app root).
+app_root = ""
+# UI theme: "system" (follows Omarchy colors.toml), "light", or "dark"
+theme = "system"
+# Accent hex override (empty = follow Omarchy accent or iOS Blue #007AFF)
+accent_color = ""
+# Load built-in sample mailbox when no real IMAP accounts exist yet
+demo_mode = true
+
+[storage]
+# Relative paths resolve against app_root; absolute paths are used directly.
+data_dir = "data"
+database_file = "mymail.sqlite3"
+# Max cached messages per mailbox during initial sync
+sync_limit = 50
+
+[network]
+# Connection and socket timeout in seconds (1..=120)
+timeout_secs = 20
+# Background auto-sync interval in minutes (0 = manual only, 1..=1440)
+auto_sync_minutes = 5
+
+[logging]
+# Minimum severity: "debug", "info", "warn", "error"
+level = "info"
+# Directory for YYYY-MM-DD.log files (relative to app_root unless absolute)
+log_dir = "logs"
+# Retention days reported/cleaned manually (0 = keep all)
+retention_days = 30
+
+[metrics]
+# Default lookback window in days for the in-app Activity & CLI metrics view (1..=90)
+default_window_days = 7
+# Time bucket width in minutes for trend charts (5, 15, 60, 1440)
+bucket_minutes = 60
+# Max daily log files scanned per metrics refresh (1..=365)
+max_files_scanned = 90
