@@ -16,6 +16,12 @@ const state = {
   metricsOp: "",
 };
 
+const SMART_MAILBOXES = {
+  all: { scope: "all_inboxes", name: "All Inboxes", role: "inbox", color: "blue", countKey: "all_inboxes_unread" },
+  unread: { scope: "all_unread", name: "Unread", role: "inbox", color: "blue", countKey: "all_unread" },
+  flagged: { scope: "all_flagged", name: "Flagged", role: "flagged", color: "orange", countKey: "all_flagged" },
+};
+
 const pendingCalls = new Map();
 let nextReqId = 1;
 let selectSeq = 0;
@@ -145,21 +151,15 @@ function mailboxIconSvg(role) {
 }
 
 function renderSidebar() {
-  const smart = [
-    { scope: "all_inboxes", name: "All Inboxes", role: "inbox", color: "blue", count: state.counts.all_inboxes_unread },
-    { scope: "all_flagged", name: "Flagged", role: "flagged", color: "orange", count: state.counts.all_flagged },
-    { scope: "all_unread", name: "Unread", role: "inbox", color: "blue", count: state.counts.all_unread },
-  ];
-
-  document.getElementById("smart-mailboxes").innerHTML = smart
+  document.getElementById("smart-mailboxes").innerHTML = Object.entries(SMART_MAILBOXES)
     .map(
-      (item) => `
-      <button class="mb-row ${state.scope === item.scope ? "active" : ""}" data-scope="${item.scope}" data-title="${esc(item.name)}">
+      ([filter, item]) => `
+      <button class="mb-row ${state.scope === "all_inboxes" && state.filter === filter ? "active" : ""}" data-smart-filter="${filter}">
         <span class="mb-left">
           <span class="mb-icon ${item.color}">${mailboxIconSvg(item.role)}</span>
           <span class="mb-name">${esc(item.name)}</span>
         </span>
-        <span class="mb-count">${item.count > 0 ? item.count : ""}</span>
+        <span class="mb-count">${state.counts[item.countKey] || ""}</span>
       </button>`
     )
     .join("");
@@ -420,7 +420,7 @@ async function refreshSidebarOnly() {
   const data = await rpc("get_sidebar_state");
   if (state.mailboxes.some((m) => m.id === state.scope) && !data.mailboxes.some((m) => m.id === state.scope)) {
     state.scope = "all_inboxes";
-    document.getElementById("mailbox-title").textContent = "All Inboxes";
+    renderMessageFilter();
   }
   state.accounts = data.accounts;
   state.mailboxes = data.mailboxes;
@@ -428,11 +428,23 @@ async function refreshSidebarOnly() {
   renderSidebar();
 }
 
+function renderMessageFilter() {
+  for (const button of document.querySelectorAll("[data-filter]")) {
+    const active = button.dataset.filter === state.filter;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
+  if (state.scope === "all_inboxes") {
+    document.getElementById("mailbox-title").textContent = SMART_MAILBOXES[state.filter].name;
+  }
+}
+
 async function loadMessages() {
   const seq = ++listSeq;
+  const smart = state.scope === "all_inboxes" ? SMART_MAILBOXES[state.filter] : null;
   const rows = await rpc("list_messages", {
-    scope: state.scope,
-    filter: state.filter,
+    scope: smart?.scope ?? state.scope,
+    filter: smart ? "all" : state.filter,
     search: state.search,
   });
   if (seq !== listSeq) return;
@@ -672,6 +684,16 @@ function closeAllModals() {
 }
 
 function wireEvents() {
+  const sidebar = document.getElementById("mailboxes-sidebar");
+  const sidebarToggle = document.getElementById("btn-toggle-sidebar");
+  sidebarToggle.addEventListener("click", () => {
+    const open = sidebar.hidden;
+    if (!open && sidebar.contains(document.activeElement)) sidebarToggle.focus();
+    sidebar.hidden = !open;
+    document.getElementById("app").classList.toggle("sidebar-hidden", !open);
+    sidebarToggle.setAttribute("aria-expanded", String(open));
+  });
+
   document.getElementById("btn-theme").addEventListener("click", () => {
     applyTheme({ ...state.theme, is_dark: !state.theme.is_dark });
   });
@@ -721,6 +743,14 @@ function wireEvents() {
     await refreshAll();
   });
 
+  const filterButtons = [...document.querySelectorAll("[data-filter]")];
+  const activateFilter = (filter) => {
+    state.filter = filter;
+    renderMessageFilter();
+    renderSidebar();
+    loadMessages();
+  };
+
   const onSidebarClick = (e) => {
     const toggle = e.target.closest("[data-toggle-account]");
     if (toggle) {
@@ -738,10 +768,11 @@ function wireEvents() {
 
     const mbBtn = e.target.closest(".mb-row");
     if (mbBtn) {
-      state.scope = mbBtn.dataset.scope;
-      document.getElementById("mailbox-title").textContent = mbBtn.dataset.title || "Mailbox";
-      loadMessages();
-      renderSidebar();
+      state.scope = mbBtn.dataset.scope ?? "all_inboxes";
+      if (mbBtn.dataset.title) {
+        document.getElementById("mailbox-title").textContent = mbBtn.dataset.title;
+      }
+      activateFilter(mbBtn.dataset.smartFilter ?? "all");
     }
   };
   document.getElementById("smart-mailboxes").addEventListener("click", onSidebarClick);
@@ -760,13 +791,8 @@ function wireEvents() {
     }, 150);
   });
 
-  document.querySelectorAll("[data-filter]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.filter = btn.dataset.filter;
-      loadMessages();
-    });
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => activateFilter(btn.dataset.filter));
   });
 
   // Compose modal
@@ -935,6 +961,12 @@ function wireEvents() {
   // Keyboard shortcuts
   document.addEventListener("keydown", (e) => {
     if (settings.open) return;
+    const toggleMailboxes = e.metaKey ? e.key.toLowerCase() === "e" : e.key === "F8";
+    if (toggleMailboxes && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+      e.preventDefault();
+      if (!e.repeat) sidebarToggle.click();
+      return;
+    }
     const tag = document.activeElement?.tagName;
     const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
     if (e.key === "Escape") {
@@ -947,7 +979,7 @@ function wireEvents() {
       document.getElementById("btn-sync").click();
       return;
     }
-    if (typing) return;
+    if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
 
     if (e.key === "?") {
       document.getElementById("modal-shortcuts").classList.remove("hidden");
@@ -965,6 +997,13 @@ function wireEvents() {
       document.getElementById("btn-archive").click();
     } else if (e.key === "Delete" || e.key === "Backspace") {
       document.getElementById("btn-trash").click();
+    } else if (e.key === "[" || e.key === "]") {
+      e.preventDefault();
+      const index = filterButtons.findIndex((btn) => btn.dataset.filter === state.filter);
+      const step = e.key === "[" ? -1 : 1;
+      const next = filterButtons[(index + step + filterButtons.length) % filterButtons.length];
+      next.focus();
+      next.click();
     } else if (e.key === "/") {
       e.preventDefault();
       document.getElementById("search-input").focus();

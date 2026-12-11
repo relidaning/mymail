@@ -55,6 +55,8 @@ Passwords are never written to config or log files; resolve them via `MYMAIL_ACC
 | `u` | Toggle Read / Unread |
 | `e` | Archive |
 | `Delete` | Move to Trash |
+| `Super+E` | Toggle Mailboxes |
+| `[` / `]` | Activate the previous / next message filter |
 | `/` | Focus Search |
 | `Ctrl+R` | Sync accounts |
 | `m` | Open Activity & Metrics |

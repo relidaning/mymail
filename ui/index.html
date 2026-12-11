@@ -7,9 +7,9 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div id="app" class="app-shell">
+  <div id="app" class="app-shell sidebar-hidden">
     <!-- Pane 1: Mailboxes Sidebar -->
-    <aside class="sidebar">
+    <aside id="mailboxes-sidebar" class="sidebar" hidden>
       <div class="sidebar-header">
         <div class="sidebar-title-wrap">
           <span class="sidebar-title">Mailboxes</span>
@@ -63,9 +63,18 @@
     <section class="message-list-pane">
       <div class="list-header">
         <div class="list-title-row">
-          <div>
-            <h1 id="mailbox-title" class="list-title">All Inboxes</h1>
-            <div id="mailbox-subtitle" class="list-subtitle">0 messages</div>
+          <div class="list-heading">
+            <button id="btn-toggle-sidebar" class="icon-btn" type="button" title="Toggle Mailboxes (Super+E)"
+              aria-label="Toggle Mailboxes" aria-controls="mailboxes-sidebar" aria-expanded="false" aria-keyshortcuts="Meta+E">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+                <path d="M9 4v16"></path>
+              </svg>
+            </button>
+            <div>
+              <h1 id="mailbox-title" class="list-title">All Inboxes</h1>
+              <div id="mailbox-subtitle" class="list-subtitle">0 messages</div>
+            </div>
           </div>
           <button id="btn-compose" class="primary-icon-btn" title="New Message (c)">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -83,10 +92,10 @@
           <input id="search-input" type="search" placeholder="Search mail (/)" autocomplete="off" />
         </div>
 
-        <div class="segmented-control" role="tablist" aria-label="Message filter">
-          <button class="seg-btn active" data-filter="all">All</button>
-          <button class="seg-btn" data-filter="unread">Unread</button>
-          <button class="seg-btn" data-filter="flagged">Flagged</button>
+        <div class="segmented-control" role="group" aria-label="Message filter">
+          <button class="seg-btn active" data-filter="all" aria-pressed="true">All</button>
+          <button class="seg-btn" data-filter="unread" aria-pressed="false">Unread</button>
+          <button class="seg-btn" data-filter="flagged" aria-pressed="false">Flagged</button>
         </div>
       </div>
 
@@ -363,6 +372,8 @@
           <div class="shortcut-row"><span>Toggle Read / Unread</span><kbd>u</kbd></div>
           <div class="shortcut-row"><span>Archive message</span><kbd>e</kbd></div>
           <div class="shortcut-row"><span>Move to Trash</span><kbd>Delete</kbd></div>
+          <div class="shortcut-row"><span>Toggle Mailboxes</span><kbd>Super+E</kbd></div>
+          <div class="shortcut-row"><span>Previous / Next filter</span><kbd>[ / ]</kbd></div>
           <div class="shortcut-row"><span>Search mail</span><kbd>/</kbd></div>
           <div class="shortcut-row"><span>Sync accounts</span><kbd>Ctrl+R</kbd></div>
           <div class="shortcut-row"><span>Activity &amp; Metrics</span><kbd>m</kbd></div>

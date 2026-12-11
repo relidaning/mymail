@@ -72,6 +72,10 @@ html, body {
   height: 100%;
 }
 
+.app-shell.sidebar-hidden {
+  grid-template-columns: 365px 1fr;
+}
+
 /* Sidebar */
 .sidebar {
   background: var(--bg-sidebar);
@@ -79,6 +83,10 @@ html, body {
   display: flex;
   flex-direction: column;
   min-height: 0;
+}
+
+.sidebar[hidden] {
+  display: none;
 }
 
 .sidebar-header {
@@ -330,7 +338,18 @@ html, body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 10px;
+}
+
+.list-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+#btn-toggle-sidebar {
+  flex-shrink: 0;
 }
 
 .list-title {
